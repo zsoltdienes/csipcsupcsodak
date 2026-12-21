@@ -38,6 +38,7 @@ const worldTrack = document.querySelector('#world-track');
 const interactionMessage = document.querySelector('#interaction-message');
 const languageSelect = document.querySelector('#language-select');
 const graphicsSelect = document.querySelector('#graphics-select');
+const settingPicker = document.querySelector('#setting-picker');
 const soundToggle = document.querySelector('#sound-toggle');
 let worldObjectScale = 1;
 const referenceWorldHeight = 550;
@@ -424,7 +425,7 @@ function syncWorldObjectScale() {
 new ResizeObserver(syncWorldObjectScale).observe(world);
 
 document.addEventListener('keydown', (event) => {
-  if (event.key.toLowerCase() !== 'f' || event.repeat) return;
+  if (event.key.toLowerCase() !== 'f' || event.repeat || settingPicker.open) return;
   if (event.target instanceof Element && event.target.closest('input, textarea, select, [contenteditable="true"]')) return;
   event.preventDefault();
   toggleFullscreen();
@@ -1280,8 +1281,34 @@ function restoreExitMessage() {
 worldExitButton.addEventListener('pointerleave', restoreExitMessage);
 worldExitButton.addEventListener('click', returnToMenu);
 
+function openSettingPicker(select) {
+  settingPicker.querySelector('h3').textContent = select.labels[0].querySelector('.setting-label').textContent;
+  const buttons = Array.from(select.options, option => {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'setting-control';
+    button.textContent = option.text;
+    button.autofocus = option.selected;
+    button.addEventListener('click', () => {
+      settingPicker.close();
+      if (select.value !== option.value) {
+        select.value = option.value;
+        select.dispatchEvent(new Event('change', { bubbles: true }));
+      }
+    });
+    return button;
+  });
+  settingPicker.querySelector('#picker-options').replaceChildren(...buttons);
+  settingPicker.showModal();
+}
+
 document.addEventListener('keydown', (event) => {
   if (event.altKey || event.ctrlKey || event.metaKey || !introScreen.hidden) return;
+  if (settingPicker.open && (event.key === 'Escape' || event.key === 'Backspace')) {
+    event.preventDefault();
+    settingPicker.close();
+    return;
+  }
   if (event.key === 'Backspace' || (event.key === 'Escape' && !gameScreen.hidden)) {
     event.preventDefault();
     if (event.repeat || !menuScreen.hidden) return;
@@ -1289,9 +1316,9 @@ document.addEventListener('keydown', (event) => {
     else document.querySelector('.screen:not([hidden]) .menu-button.primary')?.click();
     return;
   }
-  const menu = document.querySelector('.screen:not([hidden]):not(.game-screen)');
+  const menu = settingPicker.open ? settingPicker : document.querySelector('.screen:not([hidden]):not(.game-screen)');
   if (!menu) return;
-  const controls = [...menu.querySelectorAll(':is(.menu-button, .setting-control, .extra-link):not([hidden]):not(:disabled)')];
+  const controls = [...menu.querySelectorAll(':is(.menu-button, .setting-control, .extra-link):not([hidden], :disabled, dialog:not([open]) *)')];
   if (!controls.length) return;
 
   const index = controls.indexOf(document.activeElement);
@@ -1307,9 +1334,9 @@ document.addEventListener('keydown', (event) => {
     if (event.repeat || index < 0) {
       event.preventDefault();
       if (!event.repeat) control.click();
-    } else if (event.key === 'Enter' && control instanceof HTMLSelectElement && control.showPicker) {
+    } else if (event.key === 'Enter' && control instanceof HTMLSelectElement) {
       event.preventDefault();
-      control.showPicker();
+      openSettingPicker(control);
     }
   }
 });

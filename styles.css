@@ -346,6 +346,13 @@ h1 { margin: 0; color: #713d50; font-family: 'Baloo 2', 'Trebuchet MS', sans-ser
 .setting-control { width: min(145px, 48%); flex-shrink: 0; padding: 9px 4px; border: 1px solid #e99bb1; border-radius: 12px; color: #6b394b; background: #fff0f2; font: inherit; font-weight: 700; text-align: center; cursor: pointer; }
 .sound-toggle[aria-pressed="true"] { background: #def1c9; border-color: #92b477; color: #345635; }
 .setting-control:focus-visible, .settings-back:focus-visible { outline: 2px solid #ad6077; outline-offset: 3px; }
+#setting-picker { width: min(320px, 90vw); padding: 20px; border: 3px solid #d68a93; border-radius: 18px; background: #fff8ea; color: #713d50; text-align: center; }
+#setting-picker::backdrop { background: #48293988; }
+#picker-title { margin: 0 0 16px; font-family: 'Baloo 2', sans-serif; }
+#picker-options { display: grid; gap: 12px; }
+#picker-options .setting-control { width: 100%; }
+.retro #setting-picker { border-radius: 0; border-color: var(--plum); background: #fff0ce; }
+.retro #picker-title { font: 18px 'Meadow Pixel', monospace; }
 .settings-back { margin-top: 22px; width: 100%; justify-content: center; text-align: center; border-radius: 14px; box-shadow: 0 4px #ce798d; }
 #game-title { white-space: pre-line; }
 #game-title:lang(ja) { font-size: clamp(34px, 4vw, 46px); }
